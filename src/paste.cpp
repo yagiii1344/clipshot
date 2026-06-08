@@ -29,21 +29,44 @@ bool SetClipboardText(const std::wstring& text) {
 }
 
 void SendPaste() {
-    INPUT in[4] = {};
-    for (INPUT& i : in) i.type = INPUT_KEYBOARD;
-    in[0].ki.wVk = VK_CONTROL;
-    in[1].ki.wVk = 'V';
-    in[2].ki.wVk = 'V';        in[2].ki.dwFlags = KEYEVENTF_KEYUP;
-    in[3].ki.wVk = VK_CONTROL; in[3].ki.dwFlags = KEYEVENTF_KEYUP;
-    SendInput(ARRAYSIZE(in), in, sizeof(INPUT));
+    // The capture is triggered from a Ctrl+Alt+V hotkey, so the user is usually
+    // still physically holding Ctrl and Alt. A bare Ctrl+V injection is then read
+    // by the target as Ctrl+Alt+V (the held Alt contaminates it) and does NOT
+    // paste. So first force the modifier state clean by injecting key-ups for all
+    // modifiers (Alt is the critical one), then inject a clean Ctrl+V. Extra
+    // key-ups for not-actually-held keys are harmless.
+    INPUT seq[12] = {};
+    int n = 0;
+    auto push = [&](WORD vk, DWORD flags) {
+        seq[n].type = INPUT_KEYBOARD;
+        seq[n].ki.wVk = vk;
+        seq[n].ki.dwFlags = flags;
+        ++n;
+    };
+
+    const WORD held[] = {
+        VK_LMENU, VK_RMENU,       // Alt — the contaminating modifier
+        VK_LWIN, VK_RWIN,
+        VK_LSHIFT, VK_RSHIFT,
+        VK_LCONTROL, VK_RCONTROL, // release Ctrl too, then re-assert it ourselves
+    };
+    for (WORD vk : held) push(vk, KEYEVENTF_KEYUP);
+
+    push(VK_CONTROL, 0);
+    push('V', 0);
+    push('V', KEYEVENTF_KEYUP);
+    push(VK_CONTROL, KEYEVENTF_KEYUP);
+
+    SendInput(static_cast<UINT>(n), seq, sizeof(INPUT));
 }
 
 void DeliverPath(const std::wstring& path, PasteMode mode) {
     SetClipboardText(path);
     if (mode == PasteMode::AutoPaste) {
-        // Let the foreground app settle before the synthetic paste; without a
-        // small gap some apps drop the very first injected keystroke.
-        Sleep(40);
+        // Let the foreground app settle (and the user begin releasing the
+        // hotkey) before the synthetic paste. SendPaste also clears held
+        // modifiers, so correctness does not depend on this delay.
+        Sleep(60);
         SendPaste();
     }
 }

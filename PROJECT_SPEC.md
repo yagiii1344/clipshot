@@ -39,7 +39,10 @@ keypress.
 - **Delivering path overwrites the clipboard** with the path text (the image is
   already saved). This is intentional.
 - **Auto-paste** sends `Ctrl+V` to whatever window had focus when the hotkey
-  fired (the tray app has no visible window of its own).
+  fired (the tray app has no visible window of its own). Because the hotkey
+  itself holds Ctrl+Alt down, auto-paste first injects key-ups for the held
+  modifiers (Alt would otherwise turn the synthetic `Ctrl+V` into `Ctrl+Alt+V`
+  and nothing would paste), then injects a clean `Ctrl+V`.
 
 ## Load-bearing decisions
 
