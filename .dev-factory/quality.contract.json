@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1",
+  "project": "clipshot",
+  "last_updated": "2026-06-07",
+  "note": "Verification runs the native build via scripts/build.ps1, which locates Visual Studio (MSVC + bundled CMake) through vswhere (PATH-independent). fast = build only; full = build + unit tests. Honest state: Win32-bound modules are verified manually (see gaps).",
+  "profiles": {
+    "fast": {
+      "description": "Configure + Release build must succeed (clipshot.exe produced).",
+      "steps": [
+        {
+          "kind": "command",
+          "name": "build",
+          "command": ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/build.ps1"]
+        }
+      ]
+    },
+    "full": {
+      "description": "Release build plus unit tests for the pure filename logic.",
+      "steps": [
+        {
+          "kind": "command",
+          "name": "build-and-test",
+          "command": ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/build.ps1", "-Tests"]
+        }
+      ]
+    }
+  },
+  "test_locations": ["tests/"],
+  "test_expectations": {
+    "policy": "tests-as-code",
+    "note": "Pure logic (ExpandPattern, NextSequence) is unit-tested in tests/test_filename.cpp. Add or extend a case there when changing that logic."
+  },
+  "gaps": [
+    "Win32-bound modules (clipboard_image, tray, hotkey, paste) have no automated tests; they are verified manually per PROJECT_SPEC.md (a tray app is not meaningfully verifiable headless)."
+  ]
+}
