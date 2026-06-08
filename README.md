@@ -47,8 +47,10 @@ Output: `build\Release\clipshot.exe` (no console window — `/SUBSYSTEM:WINDOWS`
 
 ## Configuration
 
-`%APPDATA%\clipshot\clipshot.ini` (created on first run). Edit it via the tray
-menu → **Open settings**, then **Reload settings**. Keys:
+Configure everything from the tray menu → **Settings…** (a small dialog: hotkey,
+target folder + browse, filename pattern, on-capture mode, and a **Start with
+Windows** checkbox). Settings are stored in `%APPDATA%\clipshot\clipshot.ini`
+(created on first run); you can still hand-edit it if you prefer. Keys:
 
 | Key | Default | Meaning |
 |-----|---------|---------|

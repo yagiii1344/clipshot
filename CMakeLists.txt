@@ -21,8 +21,12 @@ add_executable(clipshot WIN32
   src/filename.cpp
   src/paste.cpp
   src/tray.cpp
+  src/autostart.cpp
+  src/settings_dialog.cpp
+  src/settings.rc
 )
-target_link_libraries(clipshot PRIVATE gdiplus shell32 user32 gdi32 ole32)
+target_link_libraries(clipshot PRIVATE
+  gdiplus shell32 user32 gdi32 ole32 comctl32 advapi32)
 
 # --- unit tests: pure filename logic only (console executable) ---
 enable_testing()

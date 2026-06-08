@@ -18,15 +18,14 @@ keypress.
 - Running filename from a configurable pattern (`{seq}` / `{seq:0N}`).
 - Deliver the saved path: clipboard text + optional simulated `Ctrl+V`
   (`SendInput`) into the focused window. Mode switchable in settings.
-- Settings as an INI file, operated via the tray menu
-  (Open settings / Open folder / Reload / Exit).
+- Settings via a small Win32 dialog (tray -> Settings...), persisted as an INI;
+  the dialog also toggles autostart at login.
 
 ## Out of scope / non-goals (now)
 
 - No OCR, no image editing/annotation, no thumbnails/history/gallery.
 - No cloud upload or sharing.
-- No graphical settings dialog (file + tray menu only — dialog is deferred).
-- No installer, code-signing, or auto-start registration.
+- No installer or code-signing.
 - No multi-monitor or DPI special-casing beyond what GDI+ gives for free.
 
 ## Behaviour details
@@ -43,6 +42,13 @@ keypress.
   itself holds Ctrl+Alt down, auto-paste first injects key-ups for the held
   modifiers (Alt would otherwise turn the synthetic `Ctrl+V` into `Ctrl+Alt+V`
   and nothing would paste), then injects a clean `Ctrl+V`.
+- **Settings dialog:** the tray "Settings..." item opens a small Win32 dialog
+  (hotkey, target folder + browse, filename pattern, on-capture mode, autostart).
+  Saving writes the INI, applies the autostart setting, and the app reloads and
+  re-registers the hotkey live.
+- **Autostart:** when enabled, a per-user `...\CurrentVersion\Run` registry value
+  (`clipshot` -> quoted exe path) launches clipshot at sign-in; disabling deletes
+  it. The registry is the source of truth for this, not the INI.
 
 ## Load-bearing decisions
 

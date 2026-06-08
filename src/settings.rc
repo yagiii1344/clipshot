@@ -1,0 +1,30 @@
+#include <windows.h>
+#include "resource.h"
+
+IDD_SETTINGS DIALOGEX 0, 0, 296, 170
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "clipshot - Settings"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Hotkey:", -1, 12, 14, 56, 9
+    EDITTEXT        IDC_HOTKEY, 74, 12, 116, 14, ES_AUTOHSCROLL
+    LTEXT           "e.g. Ctrl+Alt+V", -1, 196, 14, 88, 9
+
+    LTEXT           "Target folder:", -1, 12, 36, 56, 9
+    EDITTEXT        IDC_FOLDER, 74, 34, 158, 14, ES_AUTOHSCROLL
+    PUSHBUTTON      "Browse...", IDC_BROWSE, 238, 33, 46, 16
+
+    LTEXT           "Filename:", -1, 12, 58, 56, 9
+    EDITTEXT        IDC_PATTERN, 74, 56, 116, 14, ES_AUTOHSCROLL
+    LTEXT           "{seq} / {seq:04}", -1, 196, 58, 88, 9
+
+    LTEXT           "On capture:", -1, 12, 80, 56, 9
+    COMBOBOX        IDC_PASTEMODE, 74, 78, 158, 80,
+                    CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    AUTOCHECKBOX    "Start clipshot automatically when I sign in to Windows",
+                    IDC_AUTOSTART, 74, 102, 210, 12
+
+    DEFPUSHBUTTON   "Save", IDOK, 180, 146, 50, 16
+    PUSHBUTTON      "Cancel", IDCANCEL, 234, 146, 50, 16
+END

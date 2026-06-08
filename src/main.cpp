@@ -2,7 +2,8 @@
 #include <objidl.h>
 #include <gdiplus.h>
 #include <shellapi.h>
-#include <shlobj.h>   // SHCreateDirectoryEx
+#include <shlobj.h>     // SHCreateDirectoryEx
+#include <commctrl.h>   // InitCommonControlsEx
 #include <string>
 
 #include "config.h"
@@ -11,6 +12,10 @@
 #include "clipboard_image.h"
 #include "filename.h"
 #include "paste.h"
+#include "settings_dialog.h"
+
+// Opt into Common Controls v6 so the settings dialog uses themed controls.
+#pragma comment(linker, "/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 using namespace clipshot;
 
@@ -22,6 +27,7 @@ constexpr int     kHotkeyId     = 1;
 constexpr wchar_t kWindowClass[] = L"clipshotHiddenWindow";
 
 Config g_config;
+HINSTANCE g_hInst = nullptr;
 
 void EnsureFolder(const std::wstring& folder) {
     // Creates intermediate directories; returns success if it already exists.
@@ -79,16 +85,15 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             LOWORD(lParam) == WM_CONTEXTMENU) {
             switch (ShowTrayMenu(hwnd)) {
             case kCmdSettings:
-                ShellExecuteW(hwnd, L"open", ConfigFilePath().c_str(),
-                              nullptr, nullptr, SW_SHOWNORMAL);
+                // Open the settings dialog; on Save, reload config + re-register.
+                if (ShowSettingsDialog(hwnd, g_hInst)) {
+                    ReloadConfig(hwnd);
+                }
                 break;
             case kCmdFolder:
                 EnsureFolder(g_config.targetFolder);
                 ShellExecuteW(hwnd, L"open", g_config.targetFolder.c_str(),
                               nullptr, nullptr, SW_SHOWNORMAL);
-                break;
-            case kCmdReload:
-                ReloadConfig(hwnd);
                 break;
             case kCmdExit:
                 DestroyWindow(hwnd);
@@ -117,6 +122,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
         CloseHandle(mutex);
         return 0;
     }
+
+    g_hInst = hInstance;
+    // Apartment-threaded COM is needed by the folder picker (BIF_NEWDIALOGSTYLE).
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    INITCOMMONCONTROLSEX icc = { sizeof(icc), ICC_STANDARD_CLASSES | ICC_WIN95_CLASSES };
+    InitCommonControlsEx(&icc);
 
     Gdiplus::GdiplusStartupInput gdiplusStartupInput;
     ULONG_PTR gdiplusToken = 0;
@@ -154,6 +165,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     }
 
     Gdiplus::GdiplusShutdown(gdiplusToken);
+    CoUninitialize();
     if (mutex) CloseHandle(mutex);
     return 0;
 }
