@@ -95,6 +95,14 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 ShellExecuteW(hwnd, L"open", g_config.targetFolder.c_str(),
                               nullptr, nullptr, SW_SHOWNORMAL);
                 break;
+            case kCmdAbout:
+                MessageBoxW(hwnd,
+                    L"clipshot\n\n"
+                    L"Nearly-invisible tray tool: clipboard image -> PNG file -> path.\n\n"
+                    L"Version 0.1.0\n"
+                    L"Copyright (C) 2026 Rolf Fleckenstein",
+                    L"About clipshot", MB_OK | MB_ICONINFORMATION);
+                break;
             case kCmdExit:
                 DestroyWindow(hwnd);
                 break;

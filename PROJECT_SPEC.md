@@ -49,6 +49,8 @@ keypress.
 - **Autostart:** when enabled, a per-user `...\CurrentVersion\Run` registry value
   (`clipshot` -> quoted exe path) launches clipshot at sign-in; disabling deletes
   it. The registry is the source of truth for this, not the INI.
+- **About:** the tray menu's "About clipshot..." item shows a small box with the
+  name, version, and copyright.
 
 ## Load-bearing decisions
 

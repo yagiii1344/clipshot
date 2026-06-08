@@ -30,6 +30,7 @@ UINT ShowTrayMenu(HWND hwnd) {
     AppendMenuW(menu, MF_STRING, kCmdSettings, L"Settings...");
     AppendMenuW(menu, MF_STRING, kCmdFolder,   L"Open target folder");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, kCmdAbout,    L"About clipshot...");
     AppendMenuW(menu, MF_STRING, kCmdExit,     L"Exit");
 
     POINT pt;

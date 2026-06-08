@@ -7,7 +7,8 @@ namespace clipshot {
 enum TrayCommand : UINT {
     kCmdSettings = 1001,
     kCmdFolder   = 1002,
-    kCmdExit     = 1003,
+    kCmdAbout    = 1003,
+    kCmdExit     = 1004,
 };
 
 // Add the tray icon. `callbackMsg` is the window message the shell posts for
