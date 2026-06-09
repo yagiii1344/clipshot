@@ -28,6 +28,7 @@ constexpr wchar_t kWindowClass[] = L"clipshotHiddenWindow";
 
 Config g_config;
 HINSTANCE g_hInst = nullptr;
+UINT g_taskbarCreated = 0;  // shell broadcast id, set in wWinMain
 
 void EnsureFolder(const std::wstring& folder) {
     // Creates intermediate directories; returns success if it already exists.
@@ -75,6 +76,14 @@ void ReloadConfig(HWND hwnd) {
 }
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    // The shell broadcasts "TaskbarCreated" when the taskbar (re)appears — at
+    // login before Explorer is ready, or after an Explorer restart. Re-add the
+    // tray icon so it never silently goes missing.
+    if (g_taskbarCreated != 0 && msg == g_taskbarCreated) {
+        AddTrayIcon(hwnd, kTrayCallback, kIconId, L"clipshot");
+        return 0;
+    }
+
     switch (msg) {
     case WM_HOTKEY:
         if (static_cast<int>(wParam) == kHotkeyId) DoCapture(hwnd);
@@ -149,6 +158,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     wc.hInstance = hInstance;
     wc.lpszClassName = kWindowClass;
     RegisterClassExW(&wc);
+    g_taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
 
     // A normal top-level window that is simply never shown: it can become
     // foreground (needed for the tray menu) and reliably receives WM_HOTKEY and

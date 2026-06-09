@@ -46,9 +46,14 @@ keypress.
   (hotkey, target folder + browse, filename pattern, on-capture mode, autostart).
   Saving writes the INI, applies the autostart setting, and the app reloads and
   re-registers the hotkey live.
-- **Autostart:** when enabled, a per-user `...\CurrentVersion\Run` registry value
-  (`clipshot` -> quoted exe path) launches clipshot at sign-in; disabling deletes
-  it. The registry is the source of truth for this, not the INI.
+- **Autostart:** enabling installs a stable copy of the exe to
+  `%LOCALAPPDATA%\clipshot\clipshot.exe` and registers that under the per-user
+  `...\CurrentVersion\Run` key (so autostart survives cleaning or rebuilding the
+  `build/` folder); disabling deletes the Run value. The registry is the source
+  of truth for this, not the INI.
+- **Tray icon resilience:** clipshot re-adds its tray icon on the shell's
+  `TaskbarCreated` broadcast, so the icon still appears when it launches before
+  Explorer at login, or after an Explorer restart.
 - **About:** the tray menu's "About clipshot..." item shows a small box with the
   name, version, and copyright.
 
