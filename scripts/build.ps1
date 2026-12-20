@@ -22,7 +22,8 @@ function Find-CMake {
   if ($cmd) { return $cmd.Source }
   $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
   if (Test-Path $vswhere) {
-    $vsRoots = & $vswhere -all -prerelease -property installationPath
+    # Without -products *, vswhere skips standalone Build Tools installs.
+    $vsRoots = & $vswhere -all -prerelease -products * -property installationPath
     foreach ($vs in $vsRoots) {
       $cm = Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
       if (Test-Path $cm) { return $cm }
